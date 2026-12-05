@@ -40,14 +40,14 @@ const formSchema = z
         error: "Vui lòng nhập số",
       })
       .int("Phải là số nguyên")
-      .positive("Giá phải lớn hơn 0")
+      .nonnegative("Giá không được âm")
       .optional(),
     sale_price: z
       .number({
         error: "Vui lòng nhập số",
       })
       .int("Phải là số nguyên")
-      .positive("Giá phải lớn hơn 0")
+      .nonnegative("Giá không được âm")
       .optional(),
     intro_url: z.string().optional(),
     desc: z.string().optional(),
@@ -57,6 +57,7 @@ const formSchema = z
         error: "Vui lòng nhập số",
       })
       .int("Phải là số nguyên")
+      .nonnegative("Số lần xem không được âm")
       .optional(),
     status: z
       .enum([
@@ -93,7 +94,7 @@ const formSchema = z
     if (
       values.price !== undefined &&
       values.sale_price !== undefined &&
-      values.sale_price <= values.price
+      values.sale_price < values.price
     ) {
       ctx.addIssue({
         code: "custom",
@@ -107,11 +108,12 @@ const CourseUpdate = ({ data }: { data: ICourse }) => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [courseInfo, setCourseInfo] = useImmer({
-    requirements: data.info.requirements,
-    benefits: data.info.benefits,
-    qa: data.info.qa,
-  });
+  const initialInfo = {
+    requirements: data.info?.requirements ?? [],
+    benefits: data.info?.benefits ?? [],
+    qa: data.info?.qa ?? [],
+  };
+  const [courseInfo, setCourseInfo] = useImmer(initialInfo);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -125,11 +127,7 @@ const CourseUpdate = ({ data }: { data: ICourse }) => {
       image: data.image ?? "",
       status: data.status ?? "",
       level: data.level ?? "",
-      info: {
-        requirements: data.info.requirements ?? [],
-        benefits: data.info.benefits ?? [],
-        qa: data.info.qa ?? [],
-      },
+      info: initialInfo,
       views: data.views ?? 0,
     },
     mode: "onSubmit",
