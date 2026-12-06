@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import React, { Suspense } from "react";
 import LoadingPlayer from "./@player/LoadingPlayer";
 import LoadingOutline from "./@outline/LoadingOutline";
+import LessonWrapper from "./LessonWrapper";
 
 const LayoutLesson = async ({
   player,
@@ -18,10 +19,10 @@ const LayoutLesson = async ({
   if (!findUser) return <NotFoundPage />;
 
   return (
-    <div className="grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10 min-h-screen items-start">
+    <LessonWrapper>
       <Suspense fallback={<LoadingPlayer />}>{player}</Suspense>
       <Suspense fallback={<LoadingOutline />}>{outline}</Suspense>
-    </div>
+    </LessonWrapper>
   );
 };
 
