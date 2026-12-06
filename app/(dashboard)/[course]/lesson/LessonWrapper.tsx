@@ -7,7 +7,7 @@ const LessonWrapper = ({ children }: { children: React.ReactNode }) => {
   const { expandedPlayer, setExpandedPlayer } = useGlobalStore();
   return (
     <div
-      className="block xl:grid xl:grid-cols-[minmax(0,2fr),minmax(0,1fr)] gap-10 min-h-screen items-start"
+      className="grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10 min-h-screen items-start"
       style={{
         display: expandedPlayer ? "block" : "grid",
       }}
