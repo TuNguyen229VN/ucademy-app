@@ -3,6 +3,7 @@ import LessonNavigation from "../LessonNavigation";
 import LessonSaveUrl from "../LessonSaveUrl";
 import { getCourseBySlug } from "@/lib/actions/course.actions";
 import { findAllLessons } from "@/lib/actions/lesson.actions";
+import VideoPlayer from "./VideoPlayer";
 
 const PlayerLessonPage = async ({
   params,
@@ -30,13 +31,11 @@ const PlayerLessonPage = async ({
   const videoId = lessonDetails.video_url?.split("v=").at(-1);
   return (
     <div className="mb-5">
-      {/* {lessonDetails.video_url} */}
-      {videoId}
       <LessonSaveUrl
         course={course}
         url={`/${course}/lesson?slug=${slug}`}
       ></LessonSaveUrl>
-      <div className="relative mb-5 aspect-video">
+      {/* <div className="relative mb-5 aspect-video">
         {videoId ? (
           <iframe
             className="w-full h-full object-fill"
@@ -47,6 +46,7 @@ const PlayerLessonPage = async ({
             <p>Video not available</p>
           </div>
         )}
+
       </div>
       <div className="flex items-center justify-between mb-5">
         <LessonNavigation
@@ -58,7 +58,17 @@ const PlayerLessonPage = async ({
           }
         ></LessonNavigation>
         <div></div>
-      </div>
+      </div> */}
+
+      {/* video MuxPlayer */}
+      <VideoPlayer
+        nextLesson={
+          !nextLesson ? "" : `/${course}/lesson?slug=${nextLesson?.slug}`
+        }
+        prevLesson={
+          !prevLesson ? "" : `/${course}/lesson?slug=${prevLesson?.slug}`
+        }
+      />
       <Heading className="mb-10">{lessonDetails.title}</Heading>
       <div className="p-5 rounded-lg bgDarkMode border borderDarkMode entry-content">
         <div
