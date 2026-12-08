@@ -2,6 +2,7 @@
 import {
   TCouseUpdateParams,
   TCreateCourseParams,
+  TGetAllCourseParams,
   TUpdateCourseParams,
 } from "@/types";
 import { connectToDatabase } from "../mongoose";
@@ -9,11 +10,26 @@ import Course, { ICourse } from "@/database/course.model";
 import { revalidatePath } from "next/cache";
 import Lecture from "@/database/lecture.model";
 import Lesson from "@/database/lesson.model";
+import { QueryFilter } from "mongoose";
 
-export async function getAllCourse(): Promise<ICourse[] | undefined> {
+export async function getAllCourse(
+  params: TGetAllCourseParams = { page: 1, limit: 10, search: "", status: "" },
+): Promise<ICourse[] | undefined> {
   try {
     await connectToDatabase();
-    const courses = await Course.find();
+    const { page = 1, limit = 10, search, status } = params;
+    const skip = (page - 1) * limit;
+    const query: QueryFilter<typeof Course> = {};
+    if (search) {
+      query.$or = [{ title: { $regex: search, $options: "i" } }];
+    }
+    if (status) {
+      query.status = status;
+    }
+    const courses = await Course.find(query)
+      .skip(skip)
+      .limit(limit)
+      .sort({ created_at: -1 });
     return courses;
   } catch (error) {
     console.log(error);
