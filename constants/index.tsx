@@ -88,6 +88,8 @@ export const courseLevel: {
   },
 ];
 
+export const LIMIT = 10;
+
 export const courseLevelTitle: Record<ECourseLevel, string> = {
   [ECourseLevel.BEGINNER]: "Dễ",
   [ECourseLevel.INTERMEDIATE]: "Trung bình",
