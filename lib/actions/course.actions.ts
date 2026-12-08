@@ -12,10 +12,8 @@ import Lecture from "@/database/lecture.model";
 import Lesson from "@/database/lesson.model";
 import { QueryFilter } from "mongoose";
 
-
-
 export async function getAllCourse(
-  params: TGetAllCourseParams,
+  params: TGetAllCourseParams = { page: 1, limit: 10, search: "", status: "" },
 ): Promise<ICourse[] | undefined> {
   try {
     await connectToDatabase();
