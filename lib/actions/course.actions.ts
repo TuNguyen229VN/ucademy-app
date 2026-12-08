@@ -11,26 +11,30 @@ import { revalidatePath } from "next/cache";
 import Lecture from "@/database/lecture.model";
 import Lesson from "@/database/lesson.model";
 import { QueryFilter } from "mongoose";
+import { toSearchRegex } from "@/utils";
+import { LIMIT } from "@/constants";
+
 
 export async function getAllCourse(
-  params: TGetAllCourseParams = { page: 1, limit: 10, search: "", status: "" },
-): Promise<ICourse[] | undefined> {
+  params: TGetAllCourseParams = { page: 1, limit: LIMIT, search: "", status: "" },
+): Promise<{ courses: ICourse[]; total: number } | undefined> {
   try {
     await connectToDatabase();
-    const { page = 1, limit = 10, search, status } = params;
-    const skip = (page - 1) * limit;
+    const { page = 1, limit = LIMIT, search, status } = params;
     const query: QueryFilter<typeof Course> = {};
+    query._destroy = { $ne: true }; // ẩn course đã xóa
     if (search) {
-      query.$or = [{ title: { $regex: search, $options: "i" } }];
+      query.title = { $regex: toSearchRegex(search), $options: "i" };
     }
-    if (status) {
-      query.status = status;
-    }
-    const courses = await Course.find(query)
-      .skip(skip)
-      .limit(limit)
-      .sort({ created_at: -1 });
-    return courses;
+    if (status) query.status = status;
+    const [courses, total] = await Promise.all([
+      Course.find(query)
+        .sort({ created_at: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+      Course.countDocuments(query),
+    ]);
+    return { courses, total };
   } catch (error) {
     console.log(error);
   }

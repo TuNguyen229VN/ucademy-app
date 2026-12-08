@@ -27,7 +27,7 @@ import { ECourseStatus } from "@/types/enums";
 import { toast } from "react-toastify";
 import { Input } from "../ui/input";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
 import {
   Select,
@@ -38,23 +38,20 @@ import {
   SelectValue,
 } from "../ui/select";
 
-const CourseManage = ({ courses }: { courses: ICourse[] }) => {
+const CourseManage = ({
+  courses,
+  totalPages,
+}: {
+  courses: ICourse[];
+  totalPages: number;
+}) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  // Get a new searchParams string by merging the current
-  // searchParams with a provided key/value pair
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set(name, value);
-
-      return params.toString();
-    },
-    [searchParams],
-  );
-
+  const statusItems = [
+    { label: "Tất cả", value: "all" },
+    ...courseStatus.map(({ label, value }) => ({ label, value })),
+  ];
   const handleDeleteCourse = (slug: string) => {
     Swal.fire({
       title: "Bạn có chắc?",
@@ -110,24 +107,26 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
     }
   };
 
-  const handleSelectStatus = (status: ECourseStatus) => {
-    router.push(`${pathname}?${createQueryString("status", status)}`);
-  };
-  const handleSearchCourse = debounce(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      router.push(`${pathname}?${createQueryString("search", e.target.value)}`);
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+
+  const updateParams = useCallback(
+    (name: string, value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (value) params.set(name, value);
+      else params.delete(name);
+      if (name !== "page") params.delete("page"); // đổi filter thì về trang 1
+      router.push(`${pathname}?${params.toString()}`);
     },
-    500,
+    [pathname, router, searchParams],
   );
-  const [page, setPage] = useState(1);
-  const handleChangePage = (type: "prev" | "next") => {
-    if (type === "prev" && page === 1) return;
-    if (type === "prev") setPage((prev) => prev - 1);
-    if (type === "next") setPage((prev) => prev + 1);
-  };
-  useEffect(() => {
-    router.push(`${pathname}?${createQueryString("page", page.toString())}`);
-  }, [page]);
+
+  const handleSearchCourse = useMemo(
+    () =>
+      debounce((value: string) => updateParams("search", value.trim()), 500),
+    [updateParams],
+  );
+
+  useEffect(() => () => handleSearchCourse.cancel(), [handleSearchCourse]);
   return (
     <>
       <Link
@@ -152,25 +151,27 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
       <div className="flex flex-col lg:flex-row lg:items-center gap-5 justify-between mb-10">
         <Heading>Quản lý khóa học</Heading>
         <div className="flex gap-3">
-          <div className="w-full lg:w-[300px]">
+          <div className="w-full lg:w-75">
             <Input
               placeholder="Tìm kiếm khóa học..."
-              onChange={(e) => handleSearchCourse(e)}
+              onChange={(e) => handleSearchCourse(e.target.value)}
             />
           </div>
           <Select
+            items={statusItems}
+            value={searchParams.get("status") || "all"}
             onValueChange={(value) =>
-              handleSelectStatus(value as ECourseStatus)
+              updateParams("status", !value || value === "all" ? "" : value)
             }
           >
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-45">
               <SelectValue placeholder="Chọn trạng thái" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {courseStatus.map((status) => (
-                  <SelectItem value={status.value} key={status.value}>
-                    {status.label}
+                {statusItems.map((item) => (
+                  <SelectItem value={item.value} key={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -279,15 +280,26 @@ const CourseManage = ({ courses }: { courses: ICourse[] }) => {
         </TableBody>
       </Table>
       <div className="flex justify-end gap-3 mt-5">
+        <span className="text-sm text-slate-500">
+          Trang {page}/{totalPages}
+        </span>
         <button
-          className={commonClassNames.paginationButton}
-          onClick={() => handleChangePage("prev")}
+          className={cn(
+            commonClassNames.paginationButton,
+            "disabled:opacity-50",
+          )}
+          disabled={page <= 1}
+          onClick={() => updateParams("page", String(page - 1))}
         >
           <IconLeftArrow />
         </button>
         <button
-          className={commonClassNames.paginationButton}
-          onClick={() => handleChangePage("next")}
+          className={cn(
+            commonClassNames.paginationButton,
+            "disabled:opacity-50",
+          )}
+          disabled={page >= totalPages}
+          onClick={() => updateParams("page", String(page + 1))}
         >
           <IconRightArrow />
         </button>

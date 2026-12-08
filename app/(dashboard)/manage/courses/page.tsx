@@ -1,4 +1,5 @@
 import CourseManage from "@/components/courses/CourseManage";
+import { LIMIT } from "@/constants";
 import { getAllCourse } from "@/lib/actions/course.actions";
 import { ECourseStatus } from "@/types/enums";
 
@@ -12,16 +13,18 @@ const CoursesPage = async ({
   }>;
 }) => {
   const params = await searchParams;
-  const courses = await getAllCourse({
-    page: params.page || 1,
-    limit: 10,
+  const limit = LIMIT;
+  const data = await getAllCourse({
+    page: Math.max(1, Number(params.page) || 1),
+    limit,
     search: params.search || "",
-    status: params.status || ECourseStatus.APPROVED,
+    status: params.status || "", // mặc định: tất cả
   });
   return (
     <>
       <CourseManage
-        courses={courses ? JSON.parse(JSON.stringify(courses)) : []}
+        courses={data ? JSON.parse(JSON.stringify(data.courses)) : []}
+        totalPages={Math.max(1, Math.ceil((data?.total || 0) / limit))}
       />
     </>
   );
