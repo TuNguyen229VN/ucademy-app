@@ -17,8 +17,8 @@ const CoursesPage = async ({
   const data = await getAllCourse({
     page: Math.max(1, Number(params.page) || 1),
     limit,
-    search: params.search || "",
-    status: params.status || "", // mặc định: tất cả
+    search: params.search,
+    status: params.status, // mặc định: tất cả
   });
   return (
     <>

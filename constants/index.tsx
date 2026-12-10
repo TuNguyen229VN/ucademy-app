@@ -102,7 +102,7 @@ export const commonClassNames = {
   action:
     "size-8 rounded-md border border-gray-200 flex items-center justify-center p-2  text-gray-500 hover:bg-gray-100 dark:bg-transparent borderDarkMode dark:hover:border-gray-200/20",
   paginationButton:
-    "size-10 rounded-md borderDarkMode bgDarkMode border flex items-center justify-center hover:border-primary transition-all hover:text-primary border-gray-200 dark:border-gray-200/10 dark:hover:border-primary text-gray-500",
+    "size-10 rounded-md borderDarkMode bgDarkMode border flex items-center justify-center hover:border-primary transition-all hover:text-primary border-gray-200 dark:border-gray-200/10 dark:hover:border-primary text-gray-500 p-2.5",
   btnPrimary:
     "flex items-center justify-center w-full mt-10 rounded-lg text-white font-semibold bg-primary h-12 button-primary",
 };
