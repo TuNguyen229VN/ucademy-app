@@ -60,6 +60,7 @@ const CourseManage = ({
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
+      cancelButtonText: "Hủy",
       confirmButtonText: "Có, xóa nó!",
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -86,6 +87,7 @@ const CourseManage = ({
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
         confirmButtonText: "Có, cập nhật nó!",
+        cancelButtonText: "Hủy",
       }).then(async (result) => {
         if (result.isConfirmed) {
           await updateCourse({
@@ -279,7 +281,7 @@ const CourseManage = ({
             })}
         </TableBody>
       </Table>
-      <div className="flex justify-end gap-3 mt-5">
+      <div className="flex items-center justify-end gap-3 mt-5">
         <span className="text-sm text-slate-500">
           Trang {page}/{totalPages}
         </span>

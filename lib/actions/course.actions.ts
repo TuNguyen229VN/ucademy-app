@@ -14,9 +14,13 @@ import { QueryFilter } from "mongoose";
 import { toSearchRegex } from "@/utils";
 import { LIMIT } from "@/constants";
 
-
 export async function getAllCourse(
-  params: TGetAllCourseParams = { page: 1, limit: LIMIT, search: "", status: "" },
+  params: TGetAllCourseParams = {
+    page: 1,
+    limit: LIMIT,
+    search: "",
+    status: "",
+  },
 ): Promise<{ courses: ICourse[]; total: number } | undefined> {
   try {
     await connectToDatabase();
@@ -48,7 +52,6 @@ export async function getCourseBySlug({
   try {
     await connectToDatabase();
     const findCourse = await Course.findOne({ slug })
-      .select("_id slug lectures")
       .populate({
         path: "lectures",
         model: Lecture,
