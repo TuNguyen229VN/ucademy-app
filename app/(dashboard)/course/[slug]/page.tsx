@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 import LessonContent from "@/components/lessons/LessonContent";
+import { auth } from "@clerk/nextjs/server";
+import ButtonEnroll from "./ButtonEnroll";
+import { getUserInfo } from "@/lib/actions/user.actions";
 
 const CourseDetailPage = async ({
   params,
@@ -23,6 +26,8 @@ const CourseDetailPage = async ({
   const data = await getCourseBySlug({ slug });
   if (!data) return null;
   if (data.status !== ECourseStatus.APPROVED) return <NotFoundPage />;
+  const { userId } = await auth();
+  const findUser = await getUserInfo({ userId: userId || "" });
   const videoId = data.intro_url?.split("v=")[1];
   const lectures = data.lectures || [];
   return (
@@ -131,10 +136,10 @@ const CourseDetailPage = async ({
         <div className="borderDarkMode border bgDarkMode  rounded-lg p-5">
           <div className="flex items-center gap-2 mb-3">
             <strong className="text-primary text-xl font-bold">
-              {data.price}
+              {data.price.toLocaleString("en-EN")}
             </strong>
             <span className="text-slate-400 line-through text-sm">
-              {data.sale_price}
+              {data.sale_price.toLocaleString("en-EN")}
             </span>
             <span className="ml-auto inline-block px-3 py-1 rounded-lg bg-primary/10 text-primary font-semibold text-sm ">
               {Math.floor((data.price / data.sale_price) * 100)}%
@@ -159,9 +164,11 @@ const CourseDetailPage = async ({
               <span>Tài liệu kèm theo</span>
             </li>
           </ul>
-          <Button variant="primary" className="w-full">
-            Mua khóa học
-          </Button>
+          <ButtonEnroll
+            user={findUser ? JSON.parse(JSON.stringify(findUser)) : null}
+            courseId={data ? JSON.parse(JSON.stringify(data._id)) : null}
+            amount={data.price}
+          ></ButtonEnroll>
         </div>
       </div>
     </div>

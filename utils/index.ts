@@ -31,4 +31,8 @@ export const toSearchRegex = (search: string) =>
     })
     .join("");
 
+// Tạo mã đơn hàng tự động theo định dạng: DH-123456
+export const createOrderCode = () =>
+  `DH-${new Date().getTime().toString().slice(-6)}`;
+
 export { manrope };
